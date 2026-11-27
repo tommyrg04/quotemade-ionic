@@ -1,0 +1,174 @@
+/* QuoteMade · tema Ionic
+   Base neutra (blanco), color con significado: bosque = acción principal,
+   lima = acento solo sobre oscuro, estados con su propio color. */
+
+:root {
+  --qm-bosque-900: #0e3b2c;
+  --qm-bosque-800: #174a39;
+  --qm-bosque-700: #2e6a50;
+  --qm-bosque-100: #d5e3d6;
+  --qm-salvia: #a8c3b2;
+  --qm-lima: #d7f26b;
+  --qm-tinta: #0b1f17;
+
+  --ion-font-family: 'Figtree', -apple-system, system-ui, sans-serif;
+  --ion-text-color: var(--qm-tinta);
+  --ion-background-color: #ffffff;
+
+  --ion-color-primary: #0e3b2c;
+  --ion-color-primary-rgb: 14, 59, 44;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #0c3427;
+  --ion-color-primary-tint: #264f41;
+
+  --ion-color-secondary: #d7f26b;
+  --ion-color-secondary-rgb: 215, 242, 107;
+  --ion-color-secondary-contrast: #0b1f17;
+  --ion-color-secondary-contrast-rgb: 11, 31, 23;
+  --ion-color-secondary-shade: #bdd55e;
+  --ion-color-secondary-tint: #dbf37a;
+
+  /* Estados de cotización */
+  --ion-color-success: #1f8a55;
+  --ion-color-success-rgb: 31, 138, 85;
+  --ion-color-success-contrast: #ffffff;
+  --ion-color-success-contrast-rgb: 255, 255, 255;
+  --ion-color-success-shade: #1b794b;
+  --ion-color-success-tint: #359666;
+
+  --ion-color-warning: #c27c0e;
+  --ion-color-warning-rgb: 194, 124, 14;
+  --ion-color-warning-contrast: #ffffff;
+  --ion-color-warning-contrast-rgb: 255, 255, 255;
+  --ion-color-warning-shade: #ab6d0c;
+  --ion-color-warning-tint: #c88926;
+
+  --ion-color-danger: #d23b3b;
+  --ion-color-danger-rgb: 210, 59, 59;
+  --ion-color-danger-contrast: #ffffff;
+  --ion-color-danger-contrast-rgb: 255, 255, 255;
+  --ion-color-danger-shade: #b93434;
+  --ion-color-danger-tint: #d74f4f;
+
+  --ion-color-tertiary: #6b4fd6;
+  --ion-color-tertiary-rgb: 107, 79, 214;
+  --ion-color-tertiary-contrast: #ffffff;
+  --ion-color-tertiary-contrast-rgb: 255, 255, 255;
+  --ion-color-tertiary-shade: #5e46bc;
+  --ion-color-tertiary-tint: #7a61da;
+}
+
+.ion-palette-dark {
+  --ion-color-primary: #d7f26b;
+  --ion-color-primary-rgb: 215, 242, 107;
+  --ion-color-primary-contrast: #0b1f17;
+  --ion-color-primary-contrast-rgb: 11, 31, 23;
+  --ion-color-primary-shade: #bdd55e;
+  --ion-color-primary-tint: #dbf37a;
+  --ion-text-color: #f2f5f3;
+}
+
+h1, h2, h3, .qm-title {
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+ion-title {
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+
+.qm-amount {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.qm-muted {
+  color: var(--ion-color-medium);
+}
+
+/* Evita que iOS abra su menú de texto al mantener presionado */
+.qm-no-callout {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Menú lateral */
+.qm-menu-header {
+  background: var(--qm-bosque-900);
+  color: #fff;
+  padding: calc(env(safe-area-inset-top) + 28px) 20px 22px;
+}
+.qm-menu-header .brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-weight: 800;
+  font-size: 22px;
+  letter-spacing: -0.02em;
+}
+.qm-menu-header .brand span { color: var(--qm-lima); }
+.qm-menu-header .user {
+  margin-top: 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.qm-menu-header .avatar {
+  width: 40px; height: 40px; border-radius: 50%;
+  background: var(--qm-lima); color: var(--qm-tinta);
+  display: grid; place-items: center; font-weight: 700;
+}
+.qm-menu-header .user small { color: var(--qm-salvia); display: block; }
+ion-menu ion-item.selected {
+  --background: rgba(14, 59, 44, 0.08);
+  --color: var(--qm-bosque-900);
+  font-weight: 600;
+}
+.ion-palette-dark ion-menu ion-item.selected {
+  --background: rgba(215, 242, 107, 0.12);
+  --color: var(--qm-lima);
+}
+
+/* Visor con pinch/zoom */
+.qm-zoom {
+  position: relative;
+  height: 440px;
+  overflow: hidden;
+  touch-action: none;
+  background: #eef1ef;
+  border-radius: 12px;
+}
+.qm-zoom img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform-origin: 0 0;
+  will-change: transform;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+.qm-zoom .qm-zoom-badge {
+  position: absolute; right: 10px; top: 10px;
+  background: rgba(11, 31, 23, 0.78); color: #fff;
+  border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 600;
+}
+.qm-zoom .qm-zoom-hint {
+  position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%);
+  white-space: nowrap; background: rgba(11, 31, 23, 0.78); color: #fff;
+  border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 500;
+}
+
+/* Tarjeta de cliente pulsada (long-press) */
+.qm-pressing {
+  transform: scale(0.97);
+  transition: transform 0.4s ease;
+}
+ion-card { transition: transform 0.15s ease; }
+
+@media (prefers-reduced-motion: reduce) {
+  .qm-pressing, ion-card { transition: none; }
+}
