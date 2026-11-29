@@ -1,4 +1,4 @@
-package do.quotemade.app;
+package com.tommisan.quotemadeclase;
 
 import com.getcapacitor.BridgeActivity;
 

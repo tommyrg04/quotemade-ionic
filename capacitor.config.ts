@@ -1,7 +1,7 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'do.quotemade.app',
+  appId: 'com.tommisan.quotemadeclase',
   appName: 'QuoteMade',
   webDir: 'dist',
   // Solo para la demo: el servidor local de sincronización usa http.

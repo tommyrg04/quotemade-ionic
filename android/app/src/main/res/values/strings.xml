@@ -2,6 +2,6 @@
 <resources>
     <string name="app_name">QuoteMade</string>
     <string name="title_activity_main">QuoteMade</string>
-    <string name="package_name">do.quotemade.app</string>
-    <string name="custom_url_scheme">do.quotemade.app</string>
+    <string name="package_name">com.tommisan.quotemadeclase</string>
+    <string name="custom_url_scheme">com.tommisan.quotemadeclase</string>
 </resources>
