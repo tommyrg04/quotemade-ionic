@@ -28,6 +28,7 @@ import {
 } from '@ionic/react';
 import { add, copyOutline, trash } from 'ionicons/icons';
 import { useMemo, useRef, useState } from 'react';
+import NuevaCotizacion from '../components/NuevaCotizacion';
 import {
   formatDate,
   formatMoney,
@@ -41,7 +42,8 @@ import {
 type Filter = 'all' | 'open' | 'accepted' | 'draft';
 
 const Cotizaciones: React.FC = () => {
-  const { quotes, clientById, removeQuote, restoreQuote, duplicateQuote, refreshQuotes } = useStore();
+  const { online, pendingIds, quotes, clientById, removeQuote, restoreQuote, duplicateQuote, refreshQuotes } = useStore();
+  const [newOpen, setNewOpen] = useState(false);
   const [filter, setFilter] = useState<Filter>('all');
   const [search, setSearch] = useState('');
   const [presentToast] = useIonToast();
@@ -82,6 +84,11 @@ const Cotizaciones: React.FC = () => {
 
   /* Gesto 2 · Pull-to-refresh (ion-refresher) */
   const handleRefresh = async (event: CustomEvent<RefresherEventDetail>) => {
+    if (!online) {
+      event.detail.complete();
+      presentToast({ message: 'Sin conexion: se muestran los datos guardados', duration: 2200, position: 'top', color: 'warning' });
+      return;
+    }
     const news = await refreshQuotes();
     event.detail.complete();
     presentToast({
@@ -96,7 +103,7 @@ const Cotizaciones: React.FC = () => {
     presentSheet({
       header: 'Nueva cotización',
       buttons: [
-        { text: 'En blanco', handler: () => presentToast({ message: 'Abriendo editor en blanco', duration: 1500 }) },
+        { text: 'En blanco', handler: () => setNewOpen(true) },
         { text: 'Desde una plantilla', handler: () => presentToast({ message: 'Elige una plantilla', duration: 1500 }) },
         { text: 'Duplicar la última', handler: () => quotes[0] && handleDuplicate(quotes[0]) },
         { text: 'Cancelar', role: 'cancel' },
@@ -163,6 +170,7 @@ const Cotizaciones: React.FC = () => {
                   <div slot="end" style={{ textAlign: 'right' }}>
                     <div className="qm-amount">{formatMoney(quoteTotalCents(q))}</div>
                     <IonBadge color={STATUS_COLOR[q.status]}>{STATUS_LABEL[q.status]}</IonBadge>
+                    {pendingIds.includes(q.id) && <div><IonBadge color="warning">Pendiente</IonBadge></div>}
                   </div>
                 </IonItem>
 
@@ -188,6 +196,7 @@ const Cotizaciones: React.FC = () => {
             <IonIcon icon={add} />
           </IonFabButton>
         </IonFab>
+        <NuevaCotizacion isOpen={newOpen} onClose={() => setNewOpen(false)} />
       </IonContent>
     </IonPage>
   );

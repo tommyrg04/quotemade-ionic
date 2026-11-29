@@ -1,0 +1,11 @@
+import type { CapacitorConfig } from '@capacitor/cli';
+
+const config: CapacitorConfig = {
+  appId: 'do.quotemade.app',
+  appName: 'QuoteMade',
+  webDir: 'dist',
+  // Solo para la demo: el servidor local de sincronización usa http.
+  server: { androidScheme: 'http', cleartext: true },
+};
+
+export default config;

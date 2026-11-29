@@ -6,6 +6,7 @@ import Cotizaciones from './pages/Cotizaciones';
 import Clientes from './pages/Clientes';
 import DetalleCotizacion from './pages/DetalleCotizacion';
 import Ajustes from './pages/Ajustes';
+import NetworkBanner from './components/NetworkBanner';
 import { StoreProvider } from './data/store';
 
 const App: React.FC = () => (
@@ -26,6 +27,7 @@ const App: React.FC = () => (
           </IonRouterOutlet>
         </IonSplitPane>
       </IonReactRouter>
+      <NetworkBanner />
     </StoreProvider>
   </IonApp>
 );

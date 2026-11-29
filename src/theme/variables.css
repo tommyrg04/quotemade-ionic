@@ -172,3 +172,15 @@ ion-card { transition: transform 0.15s ease; }
 @media (prefers-reduced-motion: reduce) {
   .qm-pressing, ion-card { transition: none; }
 }
+
+/* Indicador de red (AP4): franja inferior fija */
+.qm-net {
+  position: fixed; z-index: 30000; left: 0; right: 0; bottom: 0;
+  display: flex; gap: 6px; align-items: center; justify-content: center;
+  padding: 7px 12px calc(7px + env(safe-area-inset-bottom));
+  color: #fff; font: 600 13px var(--ion-font-family); pointer-events: none;
+}
+.qm-net.on { background: var(--ion-color-success); }
+.qm-net.off { background: var(--ion-color-danger); }
+ion-app { --ion-safe-area-bottom: calc(32px + env(safe-area-inset-bottom)); }
+ion-fab[vertical="bottom"] { margin-bottom: 36px; }

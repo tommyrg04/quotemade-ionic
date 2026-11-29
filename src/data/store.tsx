@@ -1,4 +1,8 @@
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { toastController } from '@ionic/core/components';
+import { networkService } from '../services/network.service';
+import { storageService } from '../services/storage.service';
+import { syncService } from '../services/sync.service';
 
 export type QuoteStatus = 'draft' | 'sent' | 'viewed' | 'accepted' | 'rejected';
 
@@ -122,6 +126,11 @@ export const formatDate = (iso: string): string =>
   new Intl.DateTimeFormat('es-DO', { day: 'numeric', month: 'short' }).format(new Date(iso));
 
 interface StoreValue {
+  /** true = En linea, false = Sin conexion */
+  online: boolean;
+  /** Cotizaciones guardadas localmente que aún no llegan al servidor. */
+  pendingIds: string[];
+  createQuote: (clientId: string, title: string, totalCents: number) => void;
   quotes: Quote[];
   clients: Client[];
   removeQuote: (id: string) => Quote | undefined;
@@ -132,37 +141,89 @@ interface StoreValue {
   clientById: (id: string) => Client | undefined;
 }
 
+const QUOTES_KEY = 'quotes';
+const OFFLINE_MESSAGE = 'Estas sin conexion, tus datos se guardaran localmente';
+
 const StoreContext = createContext<StoreValue | null>(null);
 
 export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [quotes, setQuotes] = useState<Quote[]>(initialQuotes);
   const [clients] = useState<Client[]>(initialClients);
+  const [pendingIds, setPendingIds] = useState<string[]>([]);
+  const [loaded, setLoaded] = useState(false);
+  const online = useSyncExternalStore(networkService.subscribe, () => networkService.isOnline());
+
+  // Un solo aviso a la vez: el nuevo reemplaza al anterior, que si no lo bloquearía.
+  const notify = async (message: string, color: string) => {
+    await toastController.dismiss(undefined, undefined, 'qm-sync').catch(() => false);
+    const toast = await toastController.create({ id: 'qm-sync', message, color, duration: 3500, position: 'top' });
+    await toast.present();
+  };
+
+  // Arranque: datos locales -> estado de la red -> cola pendiente.
+  useEffect(() => {
+    syncService.onPending = setPendingIds;
+    syncService.onSynced = (n) =>
+      void notify(n === 1 ? '1 cambio sincronizado con el servidor' : `${n} cambios sincronizados con el servidor`, 'success');
+    void (async () => {
+      const saved = await storageService.get<Quote[]>(QUOTES_KEY);
+      if (saved) setQuotes(saved);
+      setLoaded(true);
+      await networkService.init();
+      await syncService.init();
+    })();
+  }, []);
+
+  // Cada cambio de la lista queda guardado en el dispositivo.
+  useEffect(() => {
+    if (loaded) void storageService.set(QUOTES_KEY, quotes);
+  }, [quotes, loaded]);
 
   const clientById = (id: string) => clients.find((c) => c.id === id);
+
+  /** Encola un alta o edición. Sin red, avisa al usuario. */
+  const saveRemote = (q: Quote) => {
+    if (!networkService.isOnline()) void notify(OFFLINE_MESSAGE, 'warning');
+    void syncService.enqueue('upsert', q.id, q);
+  };
+
+  const nextNumber = () => Math.max(0, ...quotes.map((q) => Number(q.number.slice(4)))) + 1;
+
+  const addQuote = (data: Omit<Quote, 'id' | 'number' | 'updatedAt'>) => {
+    const next = nextNumber();
+    const q: Quote = {
+      ...data,
+      id: crypto.randomUUID?.() ?? `q${Date.now()}`, // el id nace en el teléfono: no choca al sincronizar
+      number: `COT-${String(next).padStart(4, '0')}`,
+      updatedAt: new Date().toISOString(),
+    };
+    setQuotes((prev) => [q, ...prev]);
+    saveRemote(q);
+  };
+
+  const createQuote = (clientId: string, title: string, totalCents: number) =>
+    addQuote({
+      clientId, title, status: 'draft',
+      validUntil: new Date(Date.now() + 15 * 86400000).toISOString(),
+      lines: [{ description: title, qty: 1, unitCents: totalCents }],
+    });
 
   const removeQuote = (id: string) => {
     const removed = quotes.find((q) => q.id === id);
     setQuotes((prev) => prev.filter((q) => q.id !== id));
+    if (removed) void syncService.enqueue('delete', id);
     return removed;
   };
 
-  const restoreQuote = (q: Quote) =>
+  const restoreQuote = (q: Quote) => {
     setQuotes((prev) => [...prev, q].sort((a, b) => b.number.localeCompare(a.number)));
+    saveRemote(q);
+  };
 
-  const duplicateQuote = (id: string) =>
-    setQuotes((prev) => {
-      const src = prev.find((q) => q.id === id);
-      if (!src) return prev;
-      const next = Math.max(...prev.map((q) => Number(q.number.slice(4)))) + 1;
-      const copy: Quote = {
-        ...src,
-        id: `q${next}`,
-        number: `COT-${String(next).padStart(4, '0')}`,
-        status: 'draft',
-        updatedAt: new Date().toISOString(),
-      };
-      return [copy, ...prev];
-    });
+  const duplicateQuote = (id: string) => {
+    const src = quotes.find((q) => q.id === id);
+    if (src) addQuote({ clientId: src.clientId, title: src.title, status: 'draft', validUntil: src.validUntil, lines: src.lines });
+  };
 
   const refreshQuotes = () =>
     new Promise<string | null>((resolve) => {
@@ -183,7 +244,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   return (
     <StoreContext.Provider
-      value={{ quotes, clients, removeQuote, restoreQuote, duplicateQuote, refreshQuotes, clientById }}
+      value={{ online, pendingIds, createQuote, quotes, clients, removeQuote, restoreQuote, duplicateQuote, refreshQuotes, clientById }}
     >
       {children}
     </StoreContext.Provider>
